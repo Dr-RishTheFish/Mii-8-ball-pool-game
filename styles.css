@@ -1,0 +1,1141 @@
+:root {
+  --font-display: "Rounded Mplus 1c", "Nunito", "Quicksand", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+  --wii-sky: #38bdf8;
+  --wii-blue: #0284c7;
+  --wii-blue-deep: #0369a1;
+  --wii-teal: #0f766e;
+  --wii-green-light: #84cc16;
+  --wii-green: #4d9a16;
+  --wii-gold: #facc15;
+  --wii-red: #ef4444;
+  --surface-white: rgba(255, 255, 255, 0.94);
+  --surface-slate: rgba(15, 31, 46, 0.88);
+  --ink-dark: #10253a;
+  --ink-muted: #526c84;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  background: linear-gradient(180deg, #b8e8ff 0%, #eaf6ff 52%, #e6d7bd 100%);
+  color: var(--ink-dark);
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 3D Viewport */
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* HUD Root */
+#hud-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Top Scoreboard Bar */
+#top-hud-bar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+  max-width: calc(100vw - 24px);
+}
+
+.wii-games-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: var(--surface-white);
+  border: 2.5px solid #bae6fd;
+  box-shadow: 0 6px 18px rgba(10, 42, 72, 0.18);
+}
+
+.game-bubble {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #dbe8f2;
+  border: 2px solid #9db7cc;
+}
+
+.game-bubble.won {
+  background: linear-gradient(180deg, #fde047, #eab308);
+  border-color: #ca8a04;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+}
+
+.wii-scoreboard-pill.pool-scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-white);
+  border: 3px solid #7dd3fc;
+  box-shadow: 0 10px 26px rgba(10, 45, 75, 0.22);
+}
+
+.pool-player-side {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.pool-player-side.opponent-side {
+  padding: 4px 5px 4px 10px;
+}
+
+.pool-player-side.active-turn {
+  background: #eef9ff;
+  border-color: #38bdf8;
+}
+
+.mii-avatar-badge {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(15, 35, 60, 0.24);
+}
+
+.mii-avatar-badge.player-tint {
+  background: #fee2e2;
+  border-color: #f87171;
+}
+
+.mii-avatar-badge.opponent-tint {
+  background: #dbeafe;
+  border-color: #60a5fa;
+}
+
+.mii-avatar-badge canvas,
+.mii-avatar-badge svg.wii-mii-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mii-canvas-backed {
+  display: none !important;
+}
+
+.pool-side-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pool-side-info.align-right {
+  align-items: flex-end;
+}
+
+.pool-side-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pool-player-name {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink-dark);
+  letter-spacing: -0.01em;
+}
+
+.pool-group-tag {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.pool-ball-tray {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 19px;
+}
+
+.pool-ball-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #101820;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #ffffff 30%, var(--ball-color) 33%, var(--ball-color) 100%);
+  border: 1.5px solid rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+.pool-ball-dot.is-stripe {
+  background: linear-gradient(180deg, #faf8f2 0%, #faf8f2 20%, var(--ball-color) 21%, var(--ball-color) 79%, #faf8f2 80%, #faf8f2 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.pool-ball-dot.is-eight {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffffff 34%, #14181e 36%, #14181e 100%);
+  border-color: #facc15;
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.7);
+}
+
+.pool-ball-dot.is-pocketed {
+  opacity: 0.22;
+  filter: grayscale(0.85);
+}
+
+.score-center-display.pool-center-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 12px;
+  border-left: 1.5px solid #e2eef6;
+  border-right: 1.5px solid #e2eef6;
+  min-width: 106px;
+}
+
+.rack-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1;
+}
+
+.score-digits {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--wii-blue-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-dash {
+  font-size: 18px;
+  font-weight: 900;
+  color: #94a3b8;
+}
+
+.turn-status-label {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #0f766e;
+  white-space: nowrap;
+}
+
+/* Opponent 1v1 Presence Pill */
+.opponent-presence-pill {
+  position: fixed;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--surface-slate);
+  color: #e0f2fe;
+  border: 1.5px solid #38bdf8;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.presence-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+.opponent-presence-pill.ready .presence-dot {
+  background: #22c55e;
+}
+
+/* Center Broadcast Banner */
+.center-banner-layer {
+  position: fixed;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 22;
+}
+
+.center-banner-text {
+  font-size: clamp(32px, 5vw, 54px);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 2.5px #0c233a;
+  text-shadow: 0 6px 18px rgba(8, 24, 42, 0.45);
+}
+
+.center-banner-text.style-gold {
+  color: #fde047;
+}
+
+.center-banner-text.style-cyan {
+  color: #67e8f9;
+}
+
+.center-banner-text.style-crimson {
+  color: #fca5a5;
+}
+
+.center-banner-sub {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: var(--surface-slate);
+  color: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 800;
+  border: 1.5px solid rgba(125, 211, 252, 0.55);
+}
+
+/* Instant Replay Badge */
+.wii-replay-badge {
+  position: fixed;
+  top: 90px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface-slate);
+  color: #ffffff;
+  border: 2px solid #f87171;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.replay-dot-solid {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+
+/* Bottom Docks */
+.hud-corner-dock {
+  position: fixed;
+  bottom: 14px;
+  pointer-events: auto;
+  z-index: 15;
+}
+
+.bottom-left-dock {
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.bottom-right-dock {
+  right: 14px;
+}
+
+.dock-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.hud-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 2px solid #bae6fd;
+  background: var(--surface-white);
+  color: var(--ink-dark);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(10, 42, 70, 0.16);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.hud-mini-btn:hover {
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+.hud-mini-btn:active {
+  transform: translateY(0);
+}
+
+.btn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+  flex-shrink: 0;
+}
+
+.btn-dot.active,
+.btn-dot.music-on {
+  background: #22c55e;
+}
+
+/* Webcam PiP */
+.webcam-pip-card {
+  position: relative;
+  width: 156px;
+  height: 112px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2.5px solid #38bdf8;
+  background: #0d1b2a;
+  box-shadow: 0 8px 22px rgba(10, 32, 52, 0.32);
+}
+
+.webcam-pip-card video {
+  display: none;
+}
+
+.webcam-pip-card canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pip-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(10, 22, 36, 0.85);
+  color: #e0f2fe;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.pip-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+/* Billiards Control Cluster (Spin Pad + Power Stroke Bar) */
+.pool-controls-cluster {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.spin-pad-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 10px 8px;
+  border-radius: 18px;
+  background: var(--surface-white);
+  border: 2.5px solid #7dd3fc;
+  box-shadow: 0 8px 22px rgba(10, 42, 72, 0.2);
+}
+
+.spin-pad-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.spin-title {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.spin-reset-btn {
+  border: none;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.spin-ball-pad {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f3efe6 68%, #d9d1c3 100%);
+  border: 2px solid #cbd5e1;
+  box-shadow: inset 0 -4px 8px rgba(15, 23, 42, 0.16), 0 3px 8px rgba(15, 23, 42, 0.15);
+  cursor: grab;
+  touch-action: none;
+}
+
+.spin-ball-pad:active {
+  cursor: grabbing;
+}
+
+.spin-crosshair-h,
+.spin-crosshair-v {
+  position: absolute;
+  background: rgba(15, 36, 56, 0.14);
+  pointer-events: none;
+}
+
+.spin-crosshair-h {
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  height: 1px;
+}
+
+.spin-crosshair-v {
+  top: 12%;
+  bottom: 12%;
+  left: 50%;
+  width: 1px;
+}
+
+.spin-tip-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.5);
+  pointer-events: none;
+}
+
+.spin-readout {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: var(--wii-blue-deep);
+  letter-spacing: 0.04em;
+}
+
+.power-gauge-card {
+  width: 288px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--surface-white);
+  border: 2.5px solid #7dd3fc;
+  box-shadow: 0 8px 22px rgba(10, 42, 72, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gauge-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--ink-dark);
+}
+
+#gauge-speed-readout {
+  color: var(--wii-blue-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.power-bar-track {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  background: #e2edf5;
+  border: 2px solid #cbd5e1;
+  overflow: visible;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.power-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e 0%, #eab308 62%, #ef4444 100%);
+  transition: width 0.04s linear;
+}
+
+.power-bar-thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 6px;
+  background: #ffffff;
+  border: 2.5px solid #0284c7;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+  pointer-events: none;
+}
+
+.power-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.controls-hint {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+.quick-shoot-btn {
+  flex-shrink: 0;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.36);
+}
+
+.quick-shoot-btn.is-place-mode {
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+}
+
+.quick-shoot-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Modals */
+.wii-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 31, 48, 0.56);
+  padding: 16px;
+}
+
+html.autoplay-mode #title-modal {
+  display: none !important;
+}
+
+.wii-title-card {
+  width: min(460px, 94vw);
+  background: #f9fcff;
+  border: 4px solid #5cc8ff;
+  border-radius: 28px;
+  padding: 22px 22px 20px;
+  box-shadow: 0 22px 54px rgba(7, 28, 48, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.wii-logo-header {
+  text-align: center;
+}
+
+.neon-logo-title {
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.logo-word-neon {
+  color: #0284c7;
+}
+
+.logo-word-pool {
+  color: #0f766e;
+  font-style: italic;
+  margin-left: 4px;
+}
+
+/* Mini 8-Ball Pool Table Preview Diagram */
+.pool-preview-diagram {
+  padding: 10px;
+  border-radius: 20px;
+  background: #e6f4fc;
+  border: 2px solid #bae6fd;
+}
+
+.mini-pool-table {
+  position: relative;
+  height: 126px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #b87b44, #8f5829);
+  padding: 9px;
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.25), 0 6px 14px rgba(15, 35, 55, 0.2);
+}
+
+.mini-table-felt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  background: radial-gradient(circle at 50% 50%, #1ea2a6 0%, #117b82 100%);
+  overflow: hidden;
+}
+
+.mini-headstring {
+  position: absolute;
+  left: 28%;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.mini-cue-ball {
+  position: absolute;
+  left: 26%;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.mini-aim-dash {
+  position: absolute;
+  left: 28%;
+  top: 50%;
+  width: 34%;
+  height: 2px;
+  transform: translateY(-50%);
+  border-top: 2px dashed rgba(255, 255, 255, 0.72);
+}
+
+.mini-rack-triangle {
+  position: absolute;
+  right: 20%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, 12px);
+  gap: 2px;
+}
+
+.mini-ball {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.mini-ball.b1 { background: #f5c71a; }
+.mini-ball.b2 { background: #1d56d8; }
+.mini-ball.b8 { background: #14181e; border: 1px solid #facc15; }
+.mini-ball.b3 { background: #e12d24; }
+.mini-ball.b9 { background: linear-gradient(180deg, #fff 25%, #f5c71a 25%, #f5c71a 75%, #fff 75%); }
+.mini-ball.b6 { background: #178c49; }
+
+.court-slot-marker {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.court-slot-marker.player-marker {
+  left: 16px;
+}
+
+.court-slot-marker.opponent-marker {
+  right: 16px;
+}
+
+.court-slot-marker canvas,
+.court-slot-marker svg.wii-mii-svg {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.slot-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.you-tag {
+  background: #e12d24;
+}
+
+.cpu-tag {
+  background: #1d56d8;
+}
+
+.wii-green-btn-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.wii-green-choice {
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--ink-dark);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.wii-green-choice.selected {
+  background: linear-gradient(180deg, #84cc16, #4d9a16);
+  border-color: #3f7d10;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(77, 154, 22, 0.35);
+}
+
+.wii-modal-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.wii-ok-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 3px solid #ffffff;
+  background: linear-gradient(180deg, #5cc8ff, #0284c7);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.42);
+}
+
+.wii-ok-btn:hover {
+  filter: brightness(1.05);
+}
+
+/* Companion QR Dialog */
+.wii-dialog-box.wii-companion-clean-dialog {
+  width: min(380px, 92vw);
+  background: #f9fcff;
+  border: 4px solid #5cc8ff;
+  border-radius: 26px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 22px 54px rgba(7, 28, 48, 0.44);
+}
+
+.mp-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dialog-title {
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--ink-dark);
+}
+
+.mp-conn-tag {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.mp-conn-tag.online {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #86efac;
+}
+
+.dialog-desc {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.mp-clean-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 2px solid #e2eef6;
+  margin-bottom: 14px;
+}
+
+.mp-qr-img {
+  width: 196px;
+  height: 196px;
+  border-radius: 10px;
+}
+
+.mp-subtle-link {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--wii-blue);
+  text-decoration: none;
+}
+
+.wii-pill-btn {
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 2px solid #7dd3fc;
+  background: #ffffff;
+  color: var(--wii-blue-deep);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* Victory / Skill Rating Card */
+.wii-skill-card {
+  width: min(560px, 94vw);
+  background: #f9fcff;
+  border: 4px solid #5cc8ff;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 24px 56px rgba(7, 28, 48, 0.48);
+}
+
+.skill-card-header {
+  padding: 14px 20px;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.skill-card-body {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+}
+
+.skill-chart-frame {
+  flex: 1.1;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid #d7e6f0;
+  background: #ffffff;
+}
+
+.skill-chart-frame canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.skill-mii-summary {
+  flex: 0.9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.victory-result-banner {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.skill-score-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #e6f4fc;
+  border: 2px solid #bae6fd;
+}
+
+.skill-score-pill canvas,
+.skill-score-pill svg.wii-mii-svg {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.skill-rating-number {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--wii-blue-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.skill-player-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.victory-match-score {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.skill-card-footer {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 20px 18px;
+}
+
+.wii-footer-btn {
+  flex: 1;
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.wii-footer-btn.primary {
+  border: 2px solid #ffffff;
+  background: linear-gradient(180deg, #84cc16, #4d9a16);
+  color: #ffffff;
+}
+
+.wii-footer-btn.secondary {
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--ink-dark);
+}
+
+@media (max-width: 900px) {
+  #top-hud-bar {
+    top: 8px;
+    gap: 6px;
+  }
+  .wii-games-pill {
+    display: none;
+  }
+  .pool-ball-dot {
+    width: 15px;
+    height: 15px;
+    font-size: 8.5px;
+  }
+  .power-gauge-card {
+    width: 236px;
+  }
+  .controls-hint {
+    display: none;
+  }
+  .skill-card-body {
+    flex-direction: column;
+  }
+}

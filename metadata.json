@@ -1,0 +1,8 @@
+{
+  "name": "Remix Neon Pool",
+  "description": "3D arcade Pool game with frantic cue stick kinematics, expressive Mii characters, webcam \u0026 phone motion controls, and Lyria 3 audio.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": []
+}

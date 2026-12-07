@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Pool • Pocket Cue</title>
+  <style>
+    :root {
+      --font: "Rounded Mplus 1c", "Nunito", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: var(--font);
+      background: linear-gradient(180deg, #0c2b42 0%, #093545 52%, #071f2e 100%);
+      color: #f8fafc;
+      touch-action: none;
+    }
+    .wrap {
+      display: flex; flex-direction: column; justify-content: space-between;
+      height: 100%; max-width: 460px; margin: 0 auto; padding: 14px 14px 18px; gap: 10px;
+    }
+    .header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(255, 255, 255, 0.1); border: 1.5px solid rgba(125, 211, 252, 0.35);
+      padding: 10px 14px; border-radius: 16px;
+    }
+    .brand { font-size: 17px; font-weight: 900; letter-spacing: -0.01em; }
+    .brand span { color: #5eead4; font-style: italic; }
+    .room-pill {
+      font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(74, 222, 128, 0.6); color: #bbf7d0;
+    }
+    .room-pill.offline {
+      background: rgba(245, 158, 11, 0.22); border-color: rgba(251, 191, 36, 0.6); color: #fde68a;
+    }
+    .sensor-btn {
+      width: 100%; padding: 11px 14px; border-radius: 999px; border: 2px solid #ffffff;
+      background: linear-gradient(180deg, #5cc8ff, #0284c7);
+      color: #fff; font-family: var(--font); font-size: 14.5px; font-weight: 900;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4); cursor: pointer;
+    }
+    .sensor-btn.active {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+    }
+    .spin-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 14px; border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(125, 211, 252, 0.28);
+    }
+    .spin-info {
+      flex: 1; display: flex; flex-direction: column; gap: 4px;
+    }
+    .spin-title { font-size: 13px; font-weight: 900; color: #7dd3fc; letter-spacing: 0.04em; }
+    .spin-label { font-size: 15px; font-weight: 900; color: #ffffff; }
+    .spin-sub { font-size: 11.5px; font-weight: 700; color: #cbd5e1; }
+    .spin-reset-btn {
+      align-self: flex-start; margin-top: 4px; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.5); background: rgba(14, 165, 233, 0.24);
+      color: #e0f2fe; font-family: var(--font); font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .spin-pad {
+      position: relative; width: 78px; height: 78px; flex-shrink: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, #ffffff 0%, #f1ede4 72%, #d1c8b8 100%);
+      border: 2.5px solid #7dd3fc; box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.18);
+      touch-action: none;
+    }
+    .spin-pad::before, .spin-pad::after {
+      content: ""; position: absolute; background: rgba(15, 23, 42, 0.15); pointer-events: none;
+    }
+    .spin-pad::before { left: 12%; right: 12%; top: 50%; height: 1px; }
+    .spin-pad::after { top: 12%; bottom: 12%; left: 50%; width: 1px; }
+    .spin-dot {
+      position: absolute; left: 50%; top: 50%; width: 15px; height: 15px;
+      transform: translate(-50%, -50%); border-radius: 50%;
+      background: #ef4444; border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.6); pointer-events: none;
+    }
+    .cue-pad {
+      flex: 1; min-height: 195px; border-radius: 24px;
+      border: 2.5px solid rgba(94, 234, 212, 0.65);
+      background: radial-gradient(circle at 50% 45%, rgba(20, 148, 152, 0.34), rgba(7, 24, 38, 0.92));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 18px; position: relative; overflow: hidden;
+      touch-action: none;
+    }
+    .cue-pad.flash {
+      border-color: #fde047;
+      background: radial-gradient(circle at 50% 45%, rgba(250, 204, 21, 0.38), rgba(7, 24, 38, 0.92));
+    }
+    .cue-visual {
+      width: 14px; height: 92px; border-radius: 8px;
+      background: linear-gradient(180deg, #38bdf8 0%, #f8fafc 10%, #d9a066 55%, #1e293b 100%);
+      margin-bottom: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      transition: transform 0.06s linear;
+    }
+    .pad-title { font-size: 19px; font-weight: 900; margin-bottom: 4px; }
+    .pad-sub { font-size: 12.5px; font-weight: 700; color: #bae6fd; max-width: 270px; line-height: 1.35; }
+    .power-meter {
+      width: 82%; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.16);
+      margin-top: 12px; overflow: hidden;
+    }
+    .power-meter-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+    }
+    .feedback-toast {
+      margin-top: 10px; min-height: 22px; font-size: 14px; font-weight: 900; color: #fde047;
+    }
+    .quick-actions {
+      display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px;
+    }
+    .action-btn {
+      padding: 13px 10px; border-radius: 16px; border: 2px solid rgba(255, 255, 255, 0.85);
+      font-family: var(--font); font-size: 14.5px; font-weight: 900; color: #fff; cursor: pointer;
+    }
+    .btn-place { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+    .btn-strike { background: linear-gradient(180deg, #84cc16, #4d7c0f); }
+    .warning-banner {
+      padding: 11px 14px; border-radius: 14px; background: rgba(220, 38, 38, 0.28);
+      border: 1.5px solid rgba(248, 113, 113, 0.75); font-size: 12.5px; font-weight: 800;
+      text-align: center; color: #fecaca;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand">Neon <span>Pocket Cue</span></div>
+      <div id="status-pill" class="room-pill offline">Connecting…</div>
+    </div>
+
+    <div id="invalid-room-banner" class="warning-banner hidden">
+      No session room code in URL. Open Pocket Cue on your desktop table and scan the QR code again.
+    </div>
+
+    <button id="btn-sensors" type="button" class="sensor-btn">Enable Motion Cue Sensors</button>
+
+    <div class="spin-row">
+      <div class="spin-info">
+        <div class="spin-title">CUE-BALL ENGLISH</div>
+        <div id="spin-label" class="spin-label">CENTER HIT</div>
+        <div class="spin-sub">Drag red tip for Follow, Draw, or Side Spin</div>
+        <button id="btn-spin-reset" type="button" class="spin-reset-btn">Center Tip</button>
+      </div>
+      <div id="spin-pad" class="spin-pad">
+        <div id="spin-dot" class="spin-dot"></div>
+      </div>
+    </div>
+
+    <div id="cue-pad" class="cue-pad">
+      <div id="cue-visual" class="cue-visual"></div>
+      <div class="pad-title" id="role-title">AIM &amp; STROKE CUE</div>
+      <div class="pad-sub">Slide left/right to aim. Pull down &amp; release (or thrust phone forward) to strike!</div>
+      <div class="power-meter"><div id="power-fill" class="power-meter-fill"></div></div>
+      <div class="feedback-toast" id="feedback-toast">Ready at the Table</div>
+    </div>
+
+    <div class="quick-actions">
+      <button id="btn-place" type="button" class="action-btn btn-place">Place Ball ✓</button>
+      <button id="btn-strike" type="button" class="action-btn btn-strike">Strike Cue 🎱</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawRoom = (params.get('room') || '').trim().toUpperCase();
+      const room = rawRoom && rawRoom !== 'DEFAULT' ? rawRoom : '';
+      const role = (params.get('role') || 'p1').trim().toLowerCase() === 'p2' ? 'p2' : 'p1';
+
+      const statusPill = document.getElementById('status-pill');
+      const invalidBanner = document.getElementById('invalid-room-banner');
+      const btnSensors = document.getElementById('btn-sensors');
+      const cuePad = document.getElementById('cue-pad');
+      const cueVisual = document.getElementById('cue-visual');
+      const powerFill = document.getElementById('power-fill');
+      const roleTitle = document.getElementById('role-title');
+      const feedbackToast = document.getElementById('feedback-toast');
+      const btnPlace = document.getElementById('btn-place');
+      const btnStrike = document.getElementById('btn-strike');
+      const spinPad = document.getElementById('spin-pad');
+      const spinDot = document.getElementById('spin-dot');
+      const spinLabel = document.getElementById('spin-label');
+      const btnSpinReset = document.getElementById('btn-spin-reset');
+
+      roleTitle.textContent = (role === 'p2' ? 'PLAYER 2' : 'PLAYER 1') + ' • POCKET CUE';
+
+      if (!room) {
+        invalidBanner.classList.remove('hidden');
+        statusPill.textContent = 'Scan Desktop QR';
+        return;
+      }
+
+      let spinX = 0;
+      let spinY = 0;
+      let pullback = 0;
+      let pendingAimDelta = 0;
+      let orientation = { pitch: 0, roll: 0, yaw: 0, accelMag: 0 };
+      let sensorsEnabled = false;
+      let lastStrokeAt = 0;
+      let lastFeedbackSeq = 0;
+
+      function updateSpinUI() {
+        spinDot.style.left = (50 + spinX * 36).toFixed(1) + '%';
+        spinDot.style.top = (50 - spinY * 36).toFixed(1) + '%';
+        if (Math.hypot(spinX, spinY) < 0.16) {
+          spinLabel.textContent = 'CENTER HIT';
+        } else {
+          const v = spinY > 0.24 ? 'FOLLOW' : spinY < -0.24 ? 'DRAW' : '';
+          const h = spinX > 0.24 ? 'RIGHT' : spinX < -0.24 ? 'LEFT' : '';
+          spinLabel.textContent = [v, h].filter(Boolean).join(' + ') || 'ENGLISH';
+        }
+      }
+
+      let draggingSpin = false;
+      function setSpinFromPointer(e) {
+        const rect = spinPad.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        const rad = rect.width * 0.44;
+        let dx = (e.clientX - cx) / rad;
+        let dy = -(e.clientY - cy) / rad;
+        const mag = Math.hypot(dx, dy);
+        if (mag > 0.9) { dx = (dx / mag) * 0.9; dy = (dy / mag) * 0.9; }
+        if (mag < 0.08) { dx = 0; dy = 0; }
+        spinX = dx;
+        spinY = dy;
+        updateSpinUI();
+      }
+      spinPad.addEventListener('pointerdown', (e) => {
+        draggingSpin = true;
+        try { spinPad.setPointerCapture(e.pointerId); } catch {}
+        setSpinFromPointer(e);
+      });
+      spinPad.addEventListener('pointermove', (e) => { if (draggingSpin) setSpinFromPointer(e); });
+      spinPad.addEventListener('pointerup', () => { draggingSpin = false; });
+      spinPad.addEventListener('pointercancel', () => { draggingSpin = false; });
+      btnSpinReset.addEventListener('click', () => { spinX = 0; spinY = 0; updateSpinUI(); });
+
+      function flashPad(label) {
+        feedbackToast.textContent = label;
+        cuePad.classList.add('flash');
+        setTimeout(() => cuePad.classList.remove('flash'), 220);
+      }
+
+      async function sendStroke(action, powerVal) {
+        const now = Date.now();
+        if (action === 'stroke' && now - lastStrokeAt < 380) return;
+        if (action === 'stroke') lastStrokeAt = now;
+        const power = Math.max(0.18, Math.min(1, Number(powerVal) || 0.65));
+        try { navigator.vibrate && navigator.vibrate(action === 'stroke' ? [26] : [14]); } catch {}
+        flashPad(action === 'confirm_ball' ? 'Cue Ball Placed ✓' : 'STRIKE • ' + Math.round(power * 100) + '%');
+
+        try {
+          await fetch('/api/racket/swing', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              room,
+              role,
+              action,
+              power,
+              aimDelta: 0,
+              spinX,
+              spinY,
+              source: 'phone',
+            }),
+          });
+        } catch {}
+      }
+
+      async function sendTelemetry() {
+        const aimDeltaToSend = pendingAimDelta;
+        pendingAimDelta = 0;
+        try {
+          const resp = await fetch('/api/racket/telemetry', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              room,
+              role,
+              pitch: orientation.pitch,
+              roll: orientation.roll,
+              yaw: orientation.yaw,
+              accelMag: orientation.accelMag,
+              aimDelta: aimDeltaToSend,
+              pullback,
+              spinX,
+              spinY,
+              hasSpin: true,
+            }),
+          });
+          if (resp.ok) {
+            statusPill.textContent = 'Room #' + room + ' • Live';
+            statusPill.classList.remove('offline');
+          }
+        } catch {
+          statusPill.textContent = 'Reconnecting…';
+          statusPill.classList.add('offline');
+        }
+      }
+
+      async function pollFeedback() {
+        try {
+          const resp = await fetch('/api/racket/feedback?room=' + encodeURIComponent(room) + '&role=' + role, { cache: 'no-store' });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (data && data.seq && data.seq > lastFeedbackSeq) {
+            lastFeedbackSeq = data.seq;
+            if (data.label) feedbackToast.textContent = data.label;
+            if (navigator.vibrate) {
+              if (data.type === 'foul') navigator.vibrate([40, 30, 40]);
+              else if (data.type === 'pocket') navigator.vibrate([22, 18, 35]);
+              else navigator.vibrate([18]);
+            }
+          }
+        } catch {}
+      }
+
+      // Touch Aim & Pull-back Stroke Pad
+      let padActive = false;
+      let startX = 0;
+      let startY = 0;
+      let lastX = 0;
+      let padMode = 'idle'; // 'aim' | 'pull'
+
+      cuePad.addEventListener('pointerdown', (e) => {
+        padActive = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        lastX = e.clientX;
+        padMode = 'idle';
+        try { cuePad.setPointerCapture(e.pointerId); } catch {}
+      });
+
+      cuePad.addEventListener('pointermove', (e) => {
+        if (!padActive) return;
+        const dx = e.clientX - lastX;
+        lastX = e.clientX;
+        const totalX = e.clientX - startX;
+        const totalY = e.clientY - startY;
+
+        if (padMode === 'idle' && (Math.abs(totalX) > 10 || Math.abs(totalY) > 10)) {
+          padMode = totalY > 12 && Math.abs(totalY) > Math.abs(totalX) * 1.1 ? 'pull' : 'aim';
+        }
+
+        if (padMode === 'aim') {
+          pendingAimDelta += -dx * 0.0045;
+          cueVisual.style.transform = 'rotate(' + Math.max(-28, Math.min(28, totalX * 0.2)) + 'deg)';
+        } else if (padMode === 'pull') {
+          pullback = Math.max(0, Math.min(1, totalY / 150));
+          powerFill.style.width = (pullback * 100).toFixed(1) + '%';
+          cueVisual.style.transform = 'translateY(' + (pullback * 38).toFixed(1) + 'px)';
+          feedbackToast.textContent = 'Power: ' + Math.round(pullback * 100) + '%';
+        }
+      });
+
+      function endPad() {
+        if (!padActive) return;
+        padActive = false;
+        if (padMode === 'pull' && pullback > 0.14) {
+          sendStroke('stroke', pullback);
+        }
+        pullback = 0;
+        powerFill.style.width = '0%';
+        cueVisual.style.transform = '';
+        padMode = 'idle';
+      }
+      cuePad.addEventListener('pointerup', endPad);
+      cuePad.addEventListener('pointercancel', endPad);
+
+      // Motion Cue Sensors (Tilt to aim + forward thrust to strike)
+      btnSensors.addEventListener('click', async () => {
+        if (sensorsEnabled) return;
+        try {
+          if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+            const p = await DeviceMotionEvent.requestPermission();
+            if (p !== 'granted') return;
+          }
+          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            await DeviceOrientationEvent.requestPermission().catch(() => {});
+          }
+        } catch {}
+
+        sensorsEnabled = true;
+        btnSensors.classList.add('active');
+        btnSensors.textContent = 'Motion Cue Sensors Active ✓';
+
+        window.addEventListener('deviceorientation', (ev) => {
+          const beta = ev.beta || 0;
+          const gamma = ev.gamma || 0;
+          const alpha = ev.alpha || 0;
+          orientation.pitch = beta;
+          orientation.roll = gamma;
+          orientation.yaw = alpha;
+          // Gentle tilt steering when holding phone level
+          if (Math.abs(gamma) > 10 && Math.abs(gamma) < 60 && !padActive) {
+            pendingAimDelta += -(gamma - Math.sign(gamma) * 10) * 0.00055;
+          }
+        });
+
+        window.addEventListener('devicemotion', (ev) => {
+          const acc = ev.acceleration || ev.accelerationIncludingGravity;
+          if (!acc) return;
+          const ax = acc.x || 0;
+          const ay = acc.y || 0;
+          const az = acc.z || 0;
+          const mag = Math.hypot(ax, ay, az);
+          orientation.accelMag = mag;
+
+          // Forward cue thrust peak
+          const thrustAxis = Math.abs(ay) + Math.abs(az) * 0.65;
+          if (thrustAxis > 15.5) {
+            const power = Math.max(0.28, Math.min(1, (thrustAxis - 12) / 18));
+            sendStroke('stroke', power);
+          }
+        });
+      });
+
+      btnPlace.addEventListener('click', () => sendStroke('confirm_ball', 0.5));
+      btnStrike.addEventListener('click', () => sendStroke('stroke', 0.74));
+
+      updateSpinUI();
+      sendTelemetry();
+      setInterval(sendTelemetry, 85);
+      setInterval(pollFeedback, 240);
+    })();
+  </script>
+</body>
+</html>
