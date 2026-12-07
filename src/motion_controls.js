@@ -109,7 +109,7 @@ export class MotionController {
           locateFile: (file) =>
             file.endsWith('.js')
               ? `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
-              : `/assets/mediapipe/hands/${file}`,
+              : `./assets/mediapipe/hands/${file}`,
         });
         hands.setOptions({
           maxNumHands: 1,

@@ -3,7 +3,7 @@ export const LYRIA_TRACKS = {
     id: 'menu_theme',
     title: 'Resort Plaza Breeze (Lyria 3)',
     subtitle: 'Title & Club Select Theme',
-    src: '/assets/audio/menu_theme.mp3',
+    src: './assets/audio/menu_theme.mp3',
     loop: true,
     baseVolume: 0.42,
   },
@@ -11,7 +11,7 @@ export const LYRIA_TRACKS = {
     id: 'court_intro',
     title: 'Billiards Lounge Intro (Lyria 3)',
     subtitle: 'Rack Opening Fanfare',
-    src: '/assets/audio/court_intro.mp3',
+    src: './assets/audio/court_intro.mp3',
     loop: false,
     baseVolume: 0.46,
   },
@@ -19,7 +19,7 @@ export const LYRIA_TRACKS = {
     id: 'match_rally',
     title: 'Sunny Club Groove (Lyria 3)',
     subtitle: 'Active Match Atmosphere',
-    src: '/assets/audio/match_rally.mp3',
+    src: './assets/audio/match_rally.mp3',
     loop: true,
     baseVolume: 0.34,
   },
@@ -27,7 +27,7 @@ export const LYRIA_TRACKS = {
     id: 'victory_fanfare',
     title: 'Club Champion Trophy (Lyria 3)',
     subtitle: 'Match Victory Celebration',
-    src: '/assets/audio/victory_fanfare.mp3',
+    src: './assets/audio/victory_fanfare.mp3',
     loop: false,
     baseVolume: 0.5,
   },
@@ -49,12 +49,12 @@ const STATE_TO_TRACK = {
 };
 
 const TTS_CLIPS = {
-  start: '/assets/audio/tts/match_start.mp3',
-  'nice shot!': '/assets/audio/tts/call_nice_shot.mp3',
-  'nice shot': '/assets/audio/tts/call_nice_shot.mp3',
-  replay: '/assets/audio/tts/call_replay.mp3',
-  'rack won!': '/assets/audio/tts/game_won.mp3',
-  'match victory!': '/assets/audio/tts/game_set_match.mp3',
+  start: './assets/audio/tts/match_start.mp3',
+  'nice shot!': './assets/audio/tts/call_nice_shot.mp3',
+  'nice shot': './assets/audio/tts/call_nice_shot.mp3',
+  replay: './assets/audio/tts/call_replay.mp3',
+  'rack won!': './assets/audio/tts/game_won.mp3',
+  'match victory!': './assets/audio/tts/game_set_match.mp3',
 };
 
 export class AudioEngine {

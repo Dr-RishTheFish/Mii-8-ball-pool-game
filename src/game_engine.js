@@ -394,8 +394,8 @@ export class NeonPoolEngine {
       });
 
     const [p1Glb, p2Glb] = await Promise.all([
-      loadGlb('/assets/models/mii_player.glb'),
-      loadGlb('/assets/models/mii_opponent.glb'),
+      loadGlb('./assets/models/mii_player.glb'),
+      loadGlb('./assets/models/mii_opponent.glb'),
     ]);
 
     this._attachMiiModel(this.playerMii, p1Glb || createFallbackMiiMesh('player'), 'p1');

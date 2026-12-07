@@ -4,14 +4,19 @@ import path from 'node:path';
 const GSTATIC_BASE = 'https://www.gstatic.com/aistudio/starter-apps/tennis';
 
 const ASSETS_TO_DOWNLOAD = [
-  // 3D Models (.glb)
-  'models/stadium_court.glb',
-  'models/tennis_net.glb',
+  // Expressive 3D Mii Models (.glb)
   'models/mii_player.glb',
   'models/mii_opponent.glb',
-  'models/tennis_racket.glb',
-  'models/tennis_ball.glb',
-  'models/mii_crowd.glb',
+  // Lyria 3 Soundtrack & Announcer Callouts (.mp3)
+  'audio/menu_theme.mp3',
+  'audio/court_intro.mp3',
+  'audio/match_rally.mp3',
+  'audio/victory_fanfare.mp3',
+  'audio/tts/match_start.mp3',
+  'audio/tts/call_nice_shot.mp3',
+  'audio/tts/call_replay.mp3',
+  'audio/tts/game_won.mp3',
+  'audio/tts/game_set_match.mp3',
   // MediaPipe Hands binary/model assets
   'mediapipe/hands/hands.binarypb',
   'mediapipe/hands/hands_solution_packed_assets.data',

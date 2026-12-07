@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+
+# Downloaded static media assets (fetched automatically on npm run build)
+public/assets/models/
+public/assets/audio/
+public/assets/mediapipe/
+public/assets/textures/
+public/assets/aistudio/
+
+# Local environment & logs
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+Thumbs.db
